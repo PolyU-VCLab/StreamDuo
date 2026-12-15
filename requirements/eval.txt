@@ -1,0 +1,3 @@
+-r inference.txt
+decord==0.6.0
+qwen-vl-utils==0.0.14
