@@ -1,6 +1,6 @@
 # Training
 
-[Set up the environment](../README.md#environment) and [prepare StreamDuo 56K](../README.md#download-and-prepare-data). The trainer updates only the language LoRA. Disabling it lets the frozen Qwen3-VL backbone write captions and provide both teacher views.
+The trainer updates only the language LoRA. Disabling it lets the frozen Qwen3-VL backbone write captions and provide both teacher views.
 
 | Role | Evidence during training |
 | --- | --- |
@@ -23,12 +23,12 @@ Use the same options for `route`, `train`, `demo` and `eval`. For example, appen
 
 ## Train a reader
 
-Select the devices with `CUDA_VISIBLE_DEVICES` or keep your scheduler’s setting. Use a new output directory.
+After [downloading and checking the videos](../README.md#download-and-prepare-data), pass the dataset directory or a routed JSONL/Parquet file to `--data`. Select your GPUs and use a new output directory.
 
 ```bash
 export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
 NPROC_PER_NODE=gpu ./run.sh train \
-  --data data/streamduo/data/train-00000-of-00001.parquet --video-root data/media \
+  --data data/streamduo --video-root data/media \
   --model Qwen/Qwen3-VL-4B-Instruct --output results/streamduo-4b \
   --history-frames 16 --recent-frames 4 \
   --effective-batch 64 --epochs 1 --seed 42

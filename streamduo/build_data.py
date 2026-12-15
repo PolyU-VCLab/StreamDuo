@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from streamduo.training_data import ROUTES, candidate_row, read_records
+from streamduo.training_data import ROUTES, candidate_row, read_records, training_file
 
 
 def evidence(prediction, labels, gold):
@@ -29,7 +29,7 @@ def build(sources, predictions, out):
                 lookup[key] = record
     counts, seen = Counter(), set()
     for source in sources:
-        for record in read_records(source):
+        for record in read_records(training_file(source)):
             row = candidate_row(record, Path("."))
             key = row.sample_id
             if key in seen:

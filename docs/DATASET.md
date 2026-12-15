@@ -1,8 +1,8 @@
 # StreamDuo 56K
 
-[Hugging Face dataset](https://huggingface.co/datasets/VCLab-PolyU/StreamDuo-56K) · [Pinned download and checksum](../README.md#download-and-prepare-data) · [Training](TRAINING.md)
+[Hugging Face dataset](https://huggingface.co/datasets/VCLab-PolyU/StreamDuo-56K) · [Download annotations](../README.md#download-and-prepare-data) · [Training](TRAINING.md)
 
-The `train` split contains **56,081 questions** over **43,375 media paths**. Download the annotations and videos separately.
+The `train` split has one Parquet shard (9.58 MB) with **56,081 questions** and **43,375 distinct media paths**. It stores prompts, answers, observation windows and teacher assignments. Videos are a separate download.
 
 ## Teacher assignment
 
@@ -32,14 +32,14 @@ The combined check filters questions. Each `Both` question appears once and cont
 
 ## Obtain the media
 
-Set `TRAIN` in the [quick start](../README.md#download-and-prepare-data). Keep the folder structure so the downloader can find the index.
+Run `./run.sh prepare` from the repository root. [The preparation script](../streamduo/prepare_data.py) downloads the pinned annotations and index, checks their SHA-256 hashes and estimates video transfer size.
 
 ### Try a small download
 
 ```bash
 # Download and verify a small sample (about 33 MB).
-./run.sh download --data "$TRAIN" --video-root data/media --source VST --group CLEVRER --fetch
-./run.sh download --data "$TRAIN" --video-root data/media --source VST --group CLEVRER --verify
+./run.sh download --index data/streamduo --video-root data/media --source VST --group CLEVRER --fetch
+./run.sh download --index data/streamduo --video-root data/media --source VST --group CLEVRER --verify
 ```
 
 For one video, replace the source and group with `--source Molmo2-VideoCapQA --video-id MC_NS7lmK44`.
@@ -52,14 +52,19 @@ For one video, replace the source and group with `--source Molmo2-VideoCapQA --v
 | Archive extraction | 17,288 | LLaVA-Video-178K, LongVideo-Reason, ThinkStream |
 | Local import | 282 | [Ego4D](https://ego4d-data.org/docs/start-here/) and [OVIS](https://competitions.codalab.org/competitions/36203) |
 
-Run `--plan` first. Full archives can require **2.37 TB** of transfers. Some ThinkStream clips require [Tarsier2 access](https://huggingface.co/datasets/omni-research/Tarsier2-Recap-585K). Rerun to resume.
+A full download can transfer **about 2.37 TB**. Some ThinkStream clips require [Tarsier2 access](https://huggingface.co/datasets/omni-research/Tarsier2-Recap-585K). Rerun to resume.
 
 ```bash
-./run.sh download --data "$TRAIN" --video-root data/media --plan
-./run.sh download --data "$TRAIN" --video-root data/media --all --cache-dir data/archives
-./run.sh download --data "$TRAIN" --video-root data/media --source Ego4D --source-root /path/to/ego4d
-./run.sh download --data "$TRAIN" --video-root data/media --source OVIS --source-root /path/to/ovis
-./run.sh download --data "$TRAIN" --video-root data/media --verify --report data/missing.jsonl
+./run.sh download --index data/streamduo --video-root data/media --all --cache-dir data/archives
+./run.sh download --index data/streamduo --video-root data/media --source Ego4D --source-root /path/to/ego4d
+./run.sh download --index data/streamduo --video-root data/media --source OVIS --source-root /path/to/ovis
+./run.sh download --index data/streamduo --video-root data/media --verify --report data/missing.jsonl
+```
+
+Check the media layout before training.
+
+```bash
+./run.sh train --data data/streamduo --video-root data/media --check-media
 ```
 
 - **Ego4D** requires authorized video files or aligned frame directories. Keep the originals available because the importer creates symlinks.
@@ -97,7 +102,7 @@ For the example above, `H=A, R=B, C=A` gives `101` and selects the History teach
 <summary>Rebuild the released assignments without videos or a verifier</summary>
 
 ```bash
-./run.sh build --data "$TRAIN" --from-patterns --output data/rebuilt.jsonl
+./run.sh build --data data/streamduo --from-patterns --output data/rebuilt.jsonl
 ```
 
 This replays stored decisions for retained questions only. It cannot recover discarded candidates.

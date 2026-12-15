@@ -2,10 +2,10 @@
 
 [Environment](../README.md#environment) · [Checkpoints](../README.md#inference) · [Download script](../eval/download.sh) (requires `hf`, `curl`, `tar` and `unzip`)
 
-For the paper settings, keep the default [frame counts](TRAINING.md#frame-sampling). Choose a checkpoint for single-GPU evaluation.
+For the paper settings, keep the default [frame counts](TRAINING.md#frame-sampling). Choose the 4B or 8B checkpoint for single-GPU evaluation.
 
 ```bash
-MODEL=models/StreamDuo-4B  # or models/StreamDuo-8B, results/streamduo-4b/merged
+MODEL=VCLab-PolyU/StreamDuo-4B  # or VCLab-PolyU/StreamDuo-8B, results/streamduo-4b/merged
 ```
 
 ## OVO-Bench
@@ -55,11 +55,11 @@ Select GPU IDs (e.g. `0,2`) or keep your scheduler’s setting. Each visible GPU
 
 ```bash
 export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
-NPROC_PER_NODE=gpu ./run.sh eval --benchmark ovo --model models/StreamDuo-4B \
+NPROC_PER_NODE=gpu ./run.sh eval --benchmark ovo --model VCLab-PolyU/StreamDuo-4B \
   --data data/ovo_bench/ovo_bench_new.json --video-root data/ovo_bench/chunked_videos \
   --output results/4B/ovo.jsonl
 
-NPROC_PER_NODE=gpu ./run.sh eval --benchmark streamingbench --model models/StreamDuo-4B \
+NPROC_PER_NODE=gpu ./run.sh eval --benchmark streamingbench --model VCLab-PolyU/StreamDuo-4B \
   --data data/streamingbench/questions_real.json --video-root data/streamingbench/videos \
   --output results/4B/streamingbench.jsonl
 ```
@@ -68,11 +68,11 @@ NPROC_PER_NODE=gpu ./run.sh eval --benchmark streamingbench --model models/Strea
 
 ```bash
 export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
-NPROC_PER_NODE=gpu ./run.sh eval --benchmark ovo --model models/StreamDuo-8B \
+NPROC_PER_NODE=gpu ./run.sh eval --benchmark ovo --model VCLab-PolyU/StreamDuo-8B \
   --data data/ovo_bench/ovo_bench_new.json --video-root data/ovo_bench/chunked_videos \
   --output results/8B/ovo.jsonl
 
-NPROC_PER_NODE=gpu ./run.sh eval --benchmark streamingbench --model models/StreamDuo-8B \
+NPROC_PER_NODE=gpu ./run.sh eval --benchmark streamingbench --model VCLab-PolyU/StreamDuo-8B \
   --data data/streamingbench/questions_real.json --video-root data/streamingbench/videos \
   --output results/8B/streamingbench.jsonl
 ```

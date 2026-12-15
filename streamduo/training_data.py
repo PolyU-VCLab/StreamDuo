@@ -12,6 +12,7 @@ import warnings
 from streamduo.demo import FrameWindow, split
 
 
+TRAIN_SHARD = "data/train-00000-of-00001.parquet"
 ROUTES = {"101": "H", "011": "R", "111": "Both"}
 POLICIES = {"timed_prefix", "full_video", "frame_ordinal_prefix"}
 
@@ -119,6 +120,15 @@ def read_records(path):
     else:
         with path.open(encoding="utf-8") as source:
             yield from (json.loads(line) for line in source if line.strip())
+
+
+def training_file(path):
+    """Accept the prepared StreamDuo directory or an explicit JSONL/Parquet file."""
+    if path.is_dir():
+        path = path / TRAIN_SHARD
+    if not path.is_file():
+        raise FileNotFoundError(f"Missing training data: {path}. Run ./run.sh prepare or pass a training file.")
+    return path
 
 
 def read_rows(path, video_root, window=FrameWindow()):

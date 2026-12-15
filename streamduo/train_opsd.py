@@ -17,7 +17,9 @@ from torch import distributed as dist
 
 from streamduo.demo import FrameWindow, window_arguments
 from streamduo.merge_lora import export_checkpoint
-from streamduo.training_data import ROUTES, jpeg_view, local_path, read_records, read_rows, video_images
+from streamduo.training_data import (
+    ROUTES, jpeg_view, local_path, read_records, read_rows, training_file, video_images,
+)
 
 
 LANGUAGE_PROJECTIONS = (
@@ -224,7 +226,7 @@ def reduce_gradients(parameters):
 def arguments():
     parser = argparse.ArgumentParser(description=__doc__)
     window_arguments(parser)
-    parser.add_argument("--data", required=True, type=Path, help="Routed training JSONL or Parquet")
+    parser.add_argument("--data", required=True, type=Path, help="StreamDuo 56K directory or routed JSONL/Parquet file")
     parser.add_argument("--video-root", required=True, type=Path, help="Root for the local media paths")
     parser.add_argument("--prepared-views", type=Path, help="Optional frozen prepared views indexed by sample_id")
     parser.add_argument("--prepared-root", type=Path, help="Root for paths in --prepared-views")
@@ -249,6 +251,7 @@ def main():
         parser.error("Epochs, effective batch size, and learning rate must be positive")
     if bool(args.prepared_views) != bool(args.prepared_root):
         parser.error("Provide --prepared-views and --prepared-root together")
+    args.data = training_file(args.data)
     rows = read_rows(args.data, args.video_root, window)
     prepared = read_prepared(args.prepared_views, args.prepared_root, rows, window)
     counts = dict(Counter(ROUTES[row.evidence_pattern] for row in rows))

@@ -21,10 +21,10 @@
 <p align="center">
   <a href="#motivation">Motivation</a> ·
   <a href="#method">Method</a> ·
-  <a href="#models">Models</a> ·
   <a href="#results">Results</a> ·
-  <a href="#environment">Environment</a> ·
-  <a href="#inference">Inference</a> ·
+  <a href="#models">Models</a> ·
+  <a href="#environment">Installation</a> ·
+  <a href="#inference">Quick Start</a> ·
   <a href="#download-and-prepare-data">Data</a> ·
   <a href="#training">Training</a> ·
   <a href="#evaluation">Evaluation</a>
@@ -109,91 +109,105 @@ Both BF16 checkpoints include the vision encoder, tokenizer and processor.
 | [StreamDuo-4B](https://huggingface.co/VCLab-PolyU/StreamDuo-4B) | Qwen3-VL-4B-Instruct | 8.3 GiB | Safetensors |
 | [StreamDuo-8B](https://huggingface.co/VCLab-PolyU/StreamDuo-8B) | Qwen3-VL-8B-Instruct | 16.3 GiB | Safetensors |
 
-## Code
+<a id="environment"></a>
 
-| Task | Command | Implementation |
-| --- | --- | --- |
-| Ask a question about a video | `./run.sh demo` | [Reader and caption memory](streamduo/demo.py) |
-| Prepare [StreamDuo 56K](docs/DATASET.md) | `./run.sh download` | [Media downloader](streamduo/download_media.py) |
-| Construct a new split | `./run.sh route` then `./run.sh build` | [Verifier](streamduo/teacher_routing.py) · [Split builder](streamduo/build_data.py) |
-| [Train and export](docs/TRAINING.md) | `./run.sh train` | [Training loop](streamduo/train_opsd.py) · [Observation windows](streamduo/training_data.py) |
-| Merge an existing adapter | `./run.sh merge` | [Checkpoint export](streamduo/merge_lora.py) |
-| [Evaluate checkpoints](docs/EVALUATION.md) | `./run.sh eval` | [Benchmark readers and scoring](eval/) |
+## 🚀 Installation
 
-## Environment
-
-Use Linux x86-64 and Python 3.12. The release pins PyTorch 2.9.0 and Transformers 4.57.0.
+Linux x86-64 · Python 3.12 · PyTorch 2.9.0 · Transformers 4.57.0
 
 ```bash
 git clone https://github.com/PolyU-VCLab/StreamDuo.git
 cd StreamDuo
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m pip check
-./run.sh --help
 ```
 
-For a smaller installation, choose [inference](requirements/inference.txt), [training](requirements/train.txt), [evaluation](requirements/eval.txt) or [data](requirements/data.txt) dependencies. Run commands from the repository root. For restricted Hugging Face downloads, run `hf auth login` first.
+| Task | Install |
+| --- | --- |
+| All tasks | `python -m pip install -r requirements.txt` |
+| Inference | `python -m pip install -r requirements/inference.txt` |
+| Data preparation | `python -m pip install -r requirements/data.txt` |
+| Training | `python -m pip install -r requirements/train.txt` |
+| Evaluation | `python -m pip install -r requirements/eval.txt` |
 
-## Inference
+For restricted downloads, sign in with `hf auth login`.
 
-Replace `clip.mp4` with your video.
+<a id="inference"></a>
+
+## ⚡ Quick Start
+
+Ask [StreamDuo-4B](https://huggingface.co/VCLab-PolyU/StreamDuo-4B) a question at 28.5 seconds in your video. The model downloads on first use.
+
+```bash
+python -m streamduo.demo --model VCLab-PolyU/StreamDuo-4B \
+  --video clip.mp4 --at 28.5 \
+  --question "What did the person put down earlier?"
+```
+
+The JSON output includes frame indices, captions and the answer. Omit `--at` for the full video. To use [StreamDuo-8B](https://huggingface.co/VCLab-PolyU/StreamDuo-8B), set `--model VCLab-PolyU/StreamDuo-8B`.
+
+<details>
+<summary>Download a local checkpoint or use individual frames</summary>
 
 ```bash
 SIZE=4B  # 4B or 8B
 MODEL="models/StreamDuo-$SIZE"
 hf download "VCLab-PolyU/StreamDuo-$SIZE" --local-dir "$MODEL"
 
-./run.sh demo --model "$MODEL" --video clip.mp4 --at 28.5 \
-  --question "What did the person put down earlier?"
+./run.sh demo --model "$MODEL" --frames a.jpg b.jpg c.jpg \
+  --question "What changed between the first and last frames?"
 ```
 
-`--at` sets the cutoff in seconds. Omit it for the full video, or use `--frames a.jpg b.jpg c.jpg` for chronological stills. The demo samples at 1 fps and returns `clips`, `recent`, `captions` and `answer` as JSON.
+</details>
 
-[Frame sampling](docs/TRAINING.md#frame-sampling) defaults to `--history-frames 16 --recent-frames 4` for `demo`, `route`, `train` and `eval`.
+<a id="download-and-prepare-data"></a>
 
-## Download and prepare data
+## 📥 Download and Prepare Data
 
-Download the annotations and media index, verify the training split and estimate the video download size.
+[StreamDuo 56K](https://huggingface.co/datasets/VCLab-PolyU/StreamDuo-56K) contains 56,081 training questions in one 9.58 MB Parquet file. Videos are separate.
+
+**1. Download the annotations and media index.** This also verifies the files and estimates the video transfer size.
 
 ```bash
-hf download VCLab-PolyU/StreamDuo-56K --repo-type dataset \
-  --revision 0ba8f0f1dfff1b076db82bfee11ebf10f80eef8a --local-dir data/streamduo
-TRAIN=data/streamduo/data/train-00000-of-00001.parquet
-echo "4edf24ac6013b90f01f68a177374a23e68163b5261b1f0cd30b79e34837452d3  $TRAIN" | sha256sum -c -
-./run.sh train --data "$TRAIN" --video-root data/media --validate-only
-./run.sh download --data "$TRAIN" --video-root data/media --plan --report data/missing.jsonl
+./run.sh prepare
 ```
 
-Follow the [media guide](docs/DATASET.md#obtain-the-media) to download or import the videos, then verify the full split.
+**2. Get the videos.** Try the [33 MB example](docs/DATASET.md#try-a-small-download) or fetch all downloadable videos (about **2.37 TB** before cache reuse). Some archives require Tarsier2 access.
 
 ```bash
-./run.sh download --data "$TRAIN" --video-root data/media --verify
-./run.sh train --data "$TRAIN" --video-root data/media --check-media
+./run.sh download --index data/streamduo --video-root data/media --all --cache-dir data/archives
 ```
 
-### Data construction and teacher routing
+**3. Import [Ego4D and OVIS](docs/DATASET.md#prepare-the-full-split) and verify the full split.** Resolve missing files in `data/missing.jsonl` before training. The checks below do not load a model.
 
-StreamDuo 56K is already routed. For new data, follow the [routing guide](docs/DATASET.md#build-a-routed-split).
+```bash
+./run.sh download --index data/streamduo --video-root data/media --verify --report data/missing.jsonl
+./run.sh train --data data/streamduo --video-root data/media --check-media
+```
 
-## Training
+<a id="training"></a>
 
-Choose a GPU count that divides the global batch size of 64. Skip the export if your scheduler sets `CUDA_VISIBLE_DEVICES`.
+## 🏋️ Training
+
+StreamDuo 56K already includes teacher assignments. For a new collection, follow the [routing guide](docs/DATASET.md#build-a-routed-split).
+
+Training reads local media and loads the base model from Hugging Face or a local path. Choose a GPU count that divides 64. Keep your scheduler’s GPU selection if already set.
 
 ```bash
 export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
 NPROC_PER_NODE=gpu ./run.sh train \
-  --data "$TRAIN" --video-root data/media \
+  --data data/streamduo --video-root data/media \
   --model Qwen/Qwen3-VL-4B-Instruct --output results/streamduo-4b \
   --effective-batch 64 --epochs 1 --seed 42
 ```
 
-Use a new output directory. Training saves the LoRA in `adapter/` and exports a complete model to `merged/`. For local inference, pass `--model results/streamduo-4b/merged`.
+Use a new output directory. Training saves the LoRA in `adapter/` and the standalone model in `merged/`. For local inference, pass `--model results/streamduo-4b/merged`.
 
-[8B training and settings](docs/TRAINING.md) · [Merge an existing adapter](docs/TRAINING.md#complete-checkpoints)
+[8B training](docs/TRAINING.md#train-a-reader) · [Frame sampling](docs/TRAINING.md#frame-sampling) · [Merge an existing adapter](docs/TRAINING.md#complete-checkpoints)
 
-## Evaluation
+<a id="evaluation"></a>
+
+## 📈 Evaluation
 
 [Download and validate the benchmarks](docs/EVALUATION.md) before running the commands below.
 
@@ -204,7 +218,7 @@ Use a new output directory. Training saves the LoRA in `adapter/` and exports a 
 
 ```bash
 SIZE=4B  # 4B or 8B
-MODEL="models/StreamDuo-$SIZE"
+MODEL="VCLab-PolyU/StreamDuo-$SIZE"
 ./run.sh eval --benchmark ovo --model "$MODEL" \
   --data data/ovo_bench/ovo_bench_new.json \
   --video-root data/ovo_bench/chunked_videos --output "results/$SIZE/ovo.jsonl"
@@ -215,8 +229,59 @@ MODEL="models/StreamDuo-$SIZE"
 
 Scores are saved in `*.metrics.json`. [Multi-GPU evaluation](docs/EVALUATION.md#multi-gpu-evaluation)
 
-## License
+<a id="code"></a>
 
-- **Code** is licensed under [MIT](LICENSE).
-- **Base models** [Qwen3-VL-4B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct) and [Qwen3-VL-8B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct) use [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). See the checkpoint notices for [StreamDuo-4B](https://huggingface.co/VCLab-PolyU/StreamDuo-4B/blob/main/NOTICE) and [StreamDuo-8B](https://huggingface.co/VCLab-PolyU/StreamDuo-8B/blob/main/NOTICE) for details of the merged updates.
-- **Data and media** retain their respective providers’ terms. The code license does not cover third-party footage, logos or annotations.
+## 📁 Repository Layout
+
+<details>
+<summary>Browse the source directories</summary>
+
+```text
+StreamDuo/
+├── streamduo/
+│   ├── demo.py             # Caption memory and video QA
+│   ├── prepare_data.py     # Download and verify StreamDuo 56K
+│   ├── download_media.py   # Fetch, import and verify videos
+│   ├── teacher_routing.py  # Check each evidence view
+│   ├── build_data.py       # Assign teachers and build a training split
+│   ├── training_data.py    # Load questions and sample frames
+│   ├── train_opsd.py       # Train the reader and export checkpoints
+│   └── merge_lora.py       # Merge an existing adapter
+├── eval/
+│   ├── download.sh         # Download benchmark annotations and videos
+│   ├── benchmark_data.py   # OVO-Bench and StreamingBench loaders
+│   ├── answer_parsing.py   # Extract answer choices
+│   └── evaluate.py         # Run inference and compute metrics
+├── docs/                   # Data, training and evaluation guides
+├── assets/                 # Paper figures, tables and badges
+├── requirements/           # Task-specific dependencies
+├── requirements.txt        # Full installation
+└── run.sh                  # Command launcher
+```
+
+</details>
+
+[run.sh](run.sh) forwards arguments to the Python modules below. Set `NPROC_PER_NODE=gpu` for one training or evaluation worker per visible GPU.
+
+| Task | Launcher | Python module |
+| --- | --- | --- |
+| Inference | `./run.sh demo` | [`python -m streamduo.demo`](streamduo/demo.py) |
+| Prepare 56K | `./run.sh prepare` | [`python -m streamduo.prepare_data`](streamduo/prepare_data.py) |
+| Download videos | `./run.sh download` | [`python -m streamduo.download_media`](streamduo/download_media.py) |
+| Verify evidence | `./run.sh route` | [`python -m streamduo.teacher_routing`](streamduo/teacher_routing.py) |
+| Build a split | `./run.sh build` | [`python -m streamduo.build_data`](streamduo/build_data.py) |
+| Train | `./run.sh train` | [`python -m streamduo.train_opsd`](streamduo/train_opsd.py) |
+| Merge LoRA | `./run.sh merge` | [`python -m streamduo.merge_lora`](streamduo/merge_lora.py) |
+| Evaluate | `./run.sh eval` | [`python -m eval.evaluate`](eval/evaluate.py) |
+
+## 🙏 Acknowledgement
+
+StreamDuo builds on [Qwen3-VL](https://github.com/QwenLM/Qwen3-VL). [SimpleStream](https://github.com/EvolvingLMMs-Lab/SimpleStream) motivated our study of how memory affects real-time perception. We thank these teams and the authors of [OVO-Bench](https://github.com/JoeLeelyf/OVO-Bench), [StreamingBench](https://github.com/THUNLP-MT/StreamingBench) and [VST](https://github.com/1ranGuan/VST) for sharing their work.
+
+<a id="license"></a>
+
+## 📜 License
+
+- **Code** — [MIT](LICENSE).
+- **Models** — The [4B](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct) and [8B](https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct) Qwen3-VL base models use [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). See the license and modification notices for [StreamDuo-4B](https://huggingface.co/VCLab-PolyU/StreamDuo-4B/blob/main/NOTICE) and [StreamDuo-8B](https://huggingface.co/VCLab-PolyU/StreamDuo-8B/blob/main/NOTICE).
+- **Data and media** — Third-party annotations, footage and logos remain subject to their providers’ terms.
