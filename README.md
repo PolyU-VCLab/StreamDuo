@@ -281,14 +281,14 @@ StreamDuo/
 
 <a id="citation"></a>
 
-## 📚 Citation
+## 📖 Citation
 
 ```bibtex
 @article{chen2026streamduo,
-  title={Harmonizing Past and Present: Streaming Video Understanding via Complementary On-Policy Self-Distillation},
-  author={Chen, Junwei and Zhang, Jinrui and Qi, Zhiyuan and Zhang, Lei},
-  journal={arXiv preprint arXiv:2612.26075},
-  year={2026}
+  title   = {Harmonizing Past and Present: Streaming Video Understanding via Complementary On-Policy Self-Distillation},
+  author  = {Chen, Junwei and Zhang, Jinrui and Qi, Zhiyuan and Zhang, Lei},
+  journal = {arXiv preprint arXiv:2612.26075},
+  year    = {2026}
 }
 ```
 
