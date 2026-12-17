@@ -284,14 +284,11 @@ StreamDuo/
 ## 📚 Citation
 
 ```bibtex
-@misc{chen2026harmonizingpastpresentstreaming,
+@article{chen2026streamduo,
   title={Harmonizing Past and Present: Streaming Video Understanding via Complementary On-Policy Self-Distillation},
-  author={Junwei Chen and Jinrui Zhang and Zhiyuan Qi and Lei Zhang},
-  year={2026},
-  eprint={2612.26075},
-  archivePrefix={arXiv},
-  primaryClass={cs.CV},
-  url={https://arxiv.org/abs/2612.26075},
+  author={Chen, Junwei and Zhang, Jinrui and Qi, Zhiyuan and Zhang, Lei},
+  journal={arXiv preprint arXiv:2612.26075},
+  year={2026}
 }
 ```
 
