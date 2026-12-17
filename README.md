@@ -10,6 +10,7 @@
   <a href="LICENSE"><img src="assets/code-license.svg" alt="Code license MIT"></a>
   <a href="#license"><img src="assets/base-license.svg" alt="Base model license Apache 2.0"></a>
   <a href="#environment"><img src="assets/python.svg" alt="Python 3.12"></a>
+  <a href="https://paperswithcode.co/api/v1/papers/2612.26075/leaderboard-badge-link?eval=53340" title="StreamDuo (Qwen3-VL-32B) on OVOBench"><img src="https://paperswithcode.co/api/v1/papers/2612.26075/leaderboard-badge.svg?eval=53340&amp;live=1" alt="Papers with Code: StreamDuo (Qwen3-VL-32B) on OVOBench"></a>
 </p>
 <p align="center">
   <a href="https://arxiv.org/abs/2612.26075"><b>Paper</b></a> ·
