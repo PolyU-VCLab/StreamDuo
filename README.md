@@ -6,11 +6,13 @@
   † Equal contribution &nbsp; ★ Corresponding author
 </p>
 <p align="center">
+  <a href="https://arxiv.org/abs/2612.26075"><img src="https://img.shields.io/badge/arXiv-2612.26075-B31B1B?style=flat-square" alt="arXiv 2612.26075"></a>
   <a href="LICENSE"><img src="assets/code-license.svg" alt="Code license MIT"></a>
   <a href="#license"><img src="assets/base-license.svg" alt="Base model license Apache 2.0"></a>
   <a href="#environment"><img src="assets/python.svg" alt="Python 3.12"></a>
 </p>
 <p align="center">
+  <a href="https://arxiv.org/abs/2612.26075"><b>Paper</b></a> ·
   <a href="https://polyu-vclab.github.io/StreamDuo-page/"><img src="assets/project.svg" alt="" width="18" height="18"> <b>Project Page</b></a> ·
   <a href="https://polyu-vclab.github.io/StreamDuo-page/?demo=finals#demo"><b>▶ Demo</b></a> ·
   <a href="#code"><img src="assets/github.svg" width="18" height="18" alt=""> <b>Code</b></a> ·
@@ -27,10 +29,13 @@
   <a href="#inference">Quick Start</a> ·
   <a href="#download-and-prepare-data">Data</a> ·
   <a href="#training">Training</a> ·
-  <a href="#evaluation">Evaluation</a>
+  <a href="#evaluation">Evaluation</a> ·
+  <a href="#citation">Citation</a>
 </p>
 
 **StreamDuo** pairs caption memory of past events with recent frames for streaming video understanding. Its **self-improvement** method trains one reader using two views of the same frozen backbone, one for the past and one for the present.
+
+**News · 2026-12-17** &nbsp; The [StreamDuo paper](https://arxiv.org/abs/2612.26075) is now available on arXiv. [Read the PDF](https://arxiv.org/pdf/2612.26075).
 
 <p align="center"><b>Stephen Curry · 2022 NBA Finals · Game 6</b></p>
 
@@ -273,6 +278,22 @@ StreamDuo/
 | Train | `./run.sh train` | [`python -m streamduo.train_opsd`](streamduo/train_opsd.py) |
 | Merge LoRA | `./run.sh merge` | [`python -m streamduo.merge_lora`](streamduo/merge_lora.py) |
 | Evaluate | `./run.sh eval` | [`python -m eval.evaluate`](eval/evaluate.py) |
+
+<a id="citation"></a>
+
+## 📚 Citation
+
+```bibtex
+@misc{chen2026harmonizingpastpresentstreaming,
+  title={Harmonizing Past and Present: Streaming Video Understanding via Complementary On-Policy Self-Distillation},
+  author={Junwei Chen and Jinrui Zhang and Zhiyuan Qi and Lei Zhang},
+  year={2026},
+  eprint={2612.26075},
+  archivePrefix={arXiv},
+  primaryClass={cs.CV},
+  url={https://arxiv.org/abs/2612.26075},
+}
+```
 
 ## 🙏 Acknowledgement
 
